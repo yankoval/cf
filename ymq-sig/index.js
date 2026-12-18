@@ -4,6 +4,7 @@ const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const { NodeHttpHandler } = require("@smithy/node-http-handler");
 const { timingSafeEqual } = require('node:crypto');
 const { createStorageAPI, ACTIONS } = require('./storage-api');
+const { reserved } = require('./messages');
 
 // Configuration from environment
 const S3_ENDPOINT = process.env.S3_ENDPOINT || "https://storage.yandexcloud.net";
@@ -153,6 +154,7 @@ module.exports.handler = async function (event, context) {
 
     if (action === 'capabilities') return { statusCode: 200, headers, body: JSON.stringify({ apiVersion: 2, actions: ACTIONS, protocol: 'SignJS', pageSize: 20 }) };
     if (ACTIONS.includes(action)) {
+      if (action === 'list-messages' || action === 'message-attachment') headers['Cache-Control'] = 'no-store';
       const response = await storageAPI(action, params);
       return { statusCode: 200, headers, body: JSON.stringify(response) };
     }
@@ -195,6 +197,7 @@ module.exports.handler = async function (event, context) {
 
         if (s3Details) {
           const { bucket, key } = s3Details;
+          if (reserved(key)) continue;
 
           try {
             const getCommand = new GetObjectCommand({ Bucket: bucket, Key: key });
