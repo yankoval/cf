@@ -38,7 +38,7 @@ env.update(DEFAULT_BUCKET=BUCKET, ALLOWED_BUCKETS=BUCKET, WRITE_PREFIX='_api-tes
            S3_FORCE_PATH_STYLE='true', URL_EXPIRATION='900', CLIENT_TIMEOUT='3000')
 archive = io.BytesIO()
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
-    for name in ['index.js', 'storage-api.js', 'package.json', 'package-lock.json']:
+    for name in ['index.js', 'storage-api.js', 'messages.js', 'package.json', 'package-lock.json']:
         z.write(Path(__file__).parent / name, name)
 token = subprocess.check_output(['yc', 'iam', 'create-token'], text=True).strip()
 payload = dict(functionId=target['id'], runtime='nodejs22', entrypoint='index.handler',
